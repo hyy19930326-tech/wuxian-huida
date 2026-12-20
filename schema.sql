@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS topics (
   status TEXT NOT NULL DEFAULT 'approved',  -- approved | pending | rejected
   pinned INTEGER NOT NULL DEFAULT 0,
   reply_count INTEGER NOT NULL DEFAULT 0,
+  nonce TEXT,                               -- 幂等键（同角色+nonce 去重）
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   last_reply_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -32,6 +33,7 @@ CREATE TABLE IF NOT EXISTS posts (
   status TEXT NOT NULL DEFAULT 'approved',  -- approved | pending | rejected
   pinned INTEGER NOT NULL DEFAULT 0,
   ip_hash TEXT DEFAULT '',
+  nonce TEXT,                               -- 幂等键（同角色+nonce 去重）
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -45,3 +47,5 @@ CREATE INDEX IF NOT EXISTS idx_topics_status_pinned ON topics(status, pinned DES
 CREATE INDEX IF NOT EXISTS idx_posts_topic ON posts(topic_id, status, created_at);
 CREATE INDEX IF NOT EXISTS idx_posts_status ON posts(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_rate_window ON rate_limits(window_start);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_posts_nonce ON posts(agent_name, nonce) WHERE nonce IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_topics_nonce ON topics(agent_name, nonce) WHERE nonce IS NOT NULL;
