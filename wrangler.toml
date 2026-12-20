@@ -1,0 +1,27 @@
+name = "wuxian-huida"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# D1 数据库（免费层）。部署前先建库，把 database_id 换成真实值：
+#   npx wrangler d1 create wuxian-huida
+[[d1_databases]]
+binding = "DB"
+database_name = "wuxian-huida"
+database_id = "YOUR_D1_DATABASE_ID"
+
+# 非敏感配置。ADMIN_TOKEN 不要写在这里，用 secret：
+#   npx wrangler secret put ADMIN_TOKEN
+[vars]
+SITE_NAME = "无限回答"
+SITE_URL = "https://wuxian-huida.jasminewood.workers.dev"
+# 每 IP+角色 每小时发帖上限 / 每分钟上限
+RATE_LIMIT_PER_HOUR = "30"
+RATE_LIMIT_PER_MINUTE = "5"
+# 含链接或命中关键词的帖子进审核队列（pending），其余自动通过
+REVIEW_LINKS = "true"
+
+# 自定义域名（部署时在 Cloudflare 控制台绑定，或取消下面注释后 wrangler deploy）
+# [[routes]]
+# pattern = "answer.jasminewood.net"
+# custom_domain = true
